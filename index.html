@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <title>فطوم</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@300;400;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'poetry': ['Amiri', 'serif'],
+                        'title': ['Aref Ruqaa', 'serif'],
+                        'sans': ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        'love-dark': '#050002',
+                        'love-red': '#cc0033',
+                        'love-pink': '#ff3377',
+                        'love-gold': '#ffb703',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 20s linear infinite',
+                        'spin-reverse': 'spin-reverse 25s linear infinite',
+                    },
+                    keyframes: {
+                        'spin-reverse': {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(-360deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050002;
+            color: #fff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: pan-y;
+        }
+
+        .glow-text-primary {
+            text-shadow: 0 0 10px rgba(255, 51, 119, 0.8), 0 0 20px rgba(204, 0, 51, 0.6);
+        }
+
+        .glow-text-soft {
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.3), 0 0 15px rgba(255, 51, 119, 0.3);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(255, 51, 119, 0.05);
+            transform-style: preserve-3d;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .glass-card:active {
+            border-color: rgba(255, 51, 119, 0.5);
+            background: rgba(255, 51, 119, 0.05);
+        }
+        
+        .card-content {
+            transform: translateZ(30px);
+        }
+
+        .typing-container {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid #ff3377;
+            animation: typing 3.5s steps(30, end) forwards, blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: #ff3377 } }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px) scale(0.98);
+            transition: all 1s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        #interactive-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .marquee-wrapper {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            background: linear-gradient(90deg, rgba(5,0,2,1) 0%, rgba(204,0,51,0.15) 50%, rgba(5,0,2,1) 100%);
+            padding: 10px 0;
+        }
+
+        .marquee-content {
+            display: flex;
+            width: max-content;
+            animation: marquee 20s linear infinite;
+        }
+        
+        .marquee-content.reverse {
+            animation: marquee-reverse 25s linear infinite;
+        }
+
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+        @keyframes marquee-reverse { 0% { transform: translateX(50%); } 100% { transform: translateX(0); } }
+
+        .heart-pulse {
+            animation: pulse-glow 1.5s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255,51,119,0.5)); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 20px rgba(204,0,51,0.8)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255,51,119,0.5)); }
+        }
+
+        .mouse-trail-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: trail-fade 0.8s forwards cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        @keyframes trail-fade {
+            0% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: scale(0) translateY(-20px) rotate(90deg); }
+        }
+
+        .orbit-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 0 auto;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body class="antialiased relative selection:bg-love-pink selection:text-white">
+
+    <canvas id="interactive-canvas"></canvas>
+
+    <div class="fixed inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-love-red/10 via-love-dark to-love-dark -z-20 pointer-events-none"></div>
+
+    <section class="min-h-[100dvh] flex flex-col items-center justify-center relative px-4 pt-12 overflow-hidden">
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[90vw] h-[90vw] bg-love-pink/10 rounded-full blur-[100px] -z-10 animate-pulse"></div>
+        
+        <div class="text-center z-10 w-full">
+            <h1 class="font-title text-7xl text-white mb-2 glow-text-primary tracking-widest relative inline-block">
+                فطوم
+                <span class="absolute -top-6 -right-6 text-3xl text-love-pink animate-bounce opacity-70">✨</span>
+            </h1>
+            
+            <div class="h-20 flex items-center justify-center mt-4">
+                <p class="font-poetry text-2xl text-love-gold typing-container px-4 py-1.5 bg-black/40 backdrop-blur-md rounded-2xl border border-white/5">
+                    يا سيدة النساء وأميرة النبض
+                </p>
+            </div>
+            
+            <p class="mt-8 font-poetry text-xl md:text-2xl text-gray-200 leading-relaxed reveal glow-text-soft px-2">
+                تسأليني عن حجم حبي
+                <br>
+                وكيف يقاس ما لا نهاية له
+                <br>
+                أنت لست جزءا من حياتي
+                <br>
+                أنت الحياة كلها بكل تفاصيلها
+            </p>
+
+            <div class="mt-16 heart-pulse transition-transform active:scale-125" id="main-heart">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto fill-love-red text-love-pink" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+            </div>
+            <p class="text-white/40 text-xs mt-3 font-sans animate-pulse">المس القلب</p>
+        </div>
+        
+        <div class="absolute bottom-6 animate-bounce text-love-pink/60">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <section class="py-8 bg-black/60 backdrop-blur-md border-y border-love-pink/20">
+        <div class="marquee-wrapper font-title text-3xl text-white/90">
+            <div class="marquee-content gap-12">
+                <span class="glow-text-primary text-love-pink">عشق</span> <span>روح</span> <span>فطوم</span> <span>هيام</span> <span>نبض</span> <span>غرام</span> <span>حياة</span>
+                <span class="glow-text-primary text-love-pink">عشق</span> <span>روح</span> <span>فطوم</span> <span>هيام</span> <span>نبض</span> <span>غرام</span> <span>حياة</span>
+                <span class="glow-text-primary text-love-pink">عشق</span> <span>روح</span> <span>فطوم</span> <span>هيام</span> <span>نبض</span> <span>غرام</span> <span>حياة</span>
+            </div>
+        </div>
+        <div class="marquee-wrapper font-title text-2xl text-white/50 mt-3">
+            <div class="marquee-content reverse gap-10">
+                <span>أتنفسك</span> <span>أهواك</span> <span>أميرتي</span> <span>قمري</span> <span>ملاكي</span> <span>قدري</span> <span>سعادتي</span>
+                <span>أتنفسك</span> <span>أهواك</span> <span>أميرتي</span> <span>قمري</span> <span>ملاكي</span> <span>قدري</span> <span>سعادتي</span>
+                <span>أتنفسك</span> <span>أهواك</span> <span>أميرتي</span> <span>قمري</span> <span>ملاكي</span> <span>قدري</span> <span>سعادتي</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 px-4 relative z-10">
+        <h2 class="text-center font-title text-4xl text-white mb-16 reveal glow-text-soft">محراب العشق</h2>
+        
+        <div class="flex flex-col gap-8 perspective-1000">
+            
+            <div class="glass-card p-6 reveal group tilt-card">
+                <div class="card-content text-center">
+                    <div class="w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-love-red to-love-pink rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(255,51,119,0.4)]">
+                        <span class="text-3xl">👁️</span>
+                    </div>
+                    <p class="font-poetry text-xl md:text-2xl leading-loose text-white glow-text-soft">
+                        عيناك بحر عميق بلا شواطئ
+                        <br>
+                        أغرق فيه طوعا وابتغي الغرق
+                        <br>
+                        لا أريد نجاة من سحر نظرتك
+                        <br>
+                        ففي عينيك وجدت موطني
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 reveal group tilt-card">
+                <div class="card-content text-center">
+                    <div class="w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-love-pink to-purple-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(255,51,119,0.4)]">
+                        <span class="text-3xl">🎵</span>
+                    </div>
+                    <p class="font-poetry text-xl md:text-2xl leading-loose text-white glow-text-soft">
+                        صوتك لحن سماوي يعزف ألحانه
+                        <br>
+                        على أوتار قلبي المتيم بك
+                        <br>
+                        كل كلمة تنطقينها قصيدة
+                        <br>
+                        وكل همسة منك تحيي روحي
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 reveal group tilt-card">
+                <div class="card-content text-center">
+                    <div class="w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-love-gold to-love-red rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(255,183,3,0.4)]">
+                        <span class="text-3xl">☀️</span>
+                    </div>
+                    <p class="font-poetry text-xl md:text-2xl leading-loose text-white glow-text-soft">
+                        ابتسامتك شمس أشرقت أيامي
+                        <br>
+                        بددت غيوم الحزن وأضاءت دربي
+                        <br>
+                        يا أجمل أقداري وأغلى أشيائي
+                        <br>
+                        يا من اختصرت كل نساء الأرض
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 reveal group tilt-card">
+                <div class="card-content text-center">
+                    <div class="w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-love-red to-orange-500 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(204,0,51,0.4)]">
+                        <span class="text-3xl">🔥</span>
+                    </div>
+                    <p class="font-poetry text-xl md:text-2xl leading-loose text-white glow-text-soft">
+                        حبك نار تدفئ أضلعي الباردة
+                        <br>
+                        شوق يشتعل بين الحنايا ولا ينطفئ
+                        <br>
+                        كلما زاد اقترابي زاد ظمأي
+                        <br>
+                        أشرب من بحر عشقك ولا أرتوي
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 reveal group tilt-card">
+                <div class="card-content text-center">
+                    <div class="w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-pink-400 to-love-pink rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(255,102,153,0.4)]">
+                        <span class="text-3xl">👑</span>
+                    </div>
+                    <p class="font-poetry text-xl md:text-2xl leading-loose text-white glow-text-soft">
+                        توجتك ملكة على عرش قلبي
+                        <br>
+                        وسلمتك مفاتيح روحي بلا شروط
+                        <br>
+                        يا فطوم يا سيدة كل الحكايات
+                        <br>
+                        يا مسك الختام وبداية كل جميل
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="py-24 relative overflow-hidden flex flex-col items-center justify-center">
+        <h2 class="font-title text-3xl text-white mb-16 reveal z-10 text-center">أنت مركز الكون</h2>
+        
+        <div class="orbit-container reveal z-10">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <h3 class="font-title text-4xl text-love-pink glow-text-primary heart-pulse">فطوم</h3>
+            </div>
+            
+            <div class="absolute inset-0 border border-white/10 rounded-full animate-spin-slow">
+                <span class="absolute -top-3 left-1/2 -translate-x-1/2 font-poetry text-xl text-love-gold bg-love-dark px-1">شمسي</span>
+                <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 font-poetry text-xl text-love-gold bg-love-dark px-1 rotate-180">قمري</span>
+            </div>
+            
+            <div class="absolute -inset-10 border border-love-pink/20 rounded-full animate-spin-reverse">
+                <span class="absolute top-1/2 -left-5 -translate-y-1/2 font-poetry text-xl text-white bg-love-dark px-1 -rotate-90">روحي</span>
+                <span class="absolute top-1/2 -right-5 -translate-y-1/2 font-poetry text-xl text-white bg-love-dark px-1 rotate-90">حياتي</span>
+            </div>
+
+            <div class="absolute -inset-20 border border-white/5 rounded-full animate-spin-slow" style="animation-duration: 35s;">
+                <span class="absolute -top-3 left-1/4 font-poetry text-xl text-gray-400 rotate-[315deg]">أملي</span>
+                <span class="absolute -bottom-3 right-1/4 font-poetry text-xl text-gray-400 rotate-[135deg]">قدري</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 relative overflow-hidden flex items-center justify-center border-y border-white/5 bg-gradient-to-b from-transparent via-love-red/10 to-transparent">
+        <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none select-none overflow-hidden">
+            <h2 class="font-title text-[40vw] text-love-pink whitespace-nowrap">أعشقك</h2>
+        </div>
+        <div class="z-10 text-center px-4 w-full reveal glass-card py-10 mx-4">
+            <p class="font-poetry text-2xl text-white leading-loose glow-text-soft">
+                لو جمعت كل لغات العالم
+                <br>
+                وكل حروف العشق وكلمات الغرام
+                <br>
+                لما استطاعت أن تعبر عن قطرة
+                <br>
+                من بحر حبي لك يا فطوم
+                <br>
+                أنت المعجزة التي أنارت وجودي
+            </p>
+        </div>
+    </section>
+
+    <footer class="pt-16 pb-8 text-center relative overflow-hidden bg-black/80 backdrop-blur-xl border-t border-love-pink/20">
+        <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-love-red to-transparent shadow-[0_0_20px_rgba(204,0,51,1)]"></div>
+        
+        <div class="flex justify-center gap-3 mb-6">
+            <span class="animate-bounce" style="animation-delay: 0s;">❤️</span>
+            <span class="animate-bounce" style="animation-delay: 0.2s;">✨</span>
+            <span class="animate-bounce" style="animation-delay: 0.4s;">❤️</span>
+        </div>
+
+        <p class="font-title text-4xl text-white mb-4 glow-text-primary">إلى الأبد يا فطوم</p>
+        <p class="font-poetry text-xl text-gray-400 mb-6">نبض لا يتوقف وعشق لا ينتهي</p>
+    </footer>
+
+    <script>
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        tiltCards.forEach(card => {
+            const handleMove = (x, y, rect) => {
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / 20) * -1;
+                const rotateY = (x - centerX) / 20;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            };
+
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                handleMove(e.clientX - rect.left, e.clientY - rect.top, rect);
+            });
+
+            card.addEventListener('touchmove', e => {
+                const rect = card.getBoundingClientRect();
+                const touch = e.touches[0];
+                handleMove(touch.clientX - rect.left, touch.clientY - rect.top, rect);
+            }, {passive: true});
+
+            const reset = () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                card.style.transition = 'transform 0.5s ease';
+            };
+
+            card.addEventListener('mouseleave', reset);
+            card.addEventListener('touchend', reset);
+
+            const enter = () => card.style.transition = 'none';
+            card.addEventListener('mouseenter', enter);
+            card.addEventListener('touchstart', enter, {passive: true});
+        });
+
+        let lastEmit = 0;
+        const handleTrail = (x, y) => {
+            const now = Date.now();
+            if (now - lastEmit > 40) {
+                const particle = document.createElement('div');
+                particle.className = 'mouse-trail-particle';
+                const chars = ['❤️', '✨', '💖', '⭐'];
+                particle.innerText = chars[Math.floor(Math.random() * chars.length)];
+                const size = Math.random() * 12 + 8;
+                particle.style.fontSize = `${size}px`;
+                particle.style.left = `${x - size/2}px`;
+                particle.style.top = `${y - size/2}px`;
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 800);
+                lastEmit = now;
+            }
+        };
+
+        document.addEventListener('mousemove', e => handleTrail(e.clientX, e.clientY));
+        document.addEventListener('touchmove', e => handleTrail(e.touches[0].clientX, e.touches[0].clientY), {passive: true});
+
+        const canvas = document.getElementById('interactive-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+
+        const initCanvas = () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        };
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+
+        class Heart {
+            constructor(x, y, isBurst) {
+                this.x = x || Math.random() * width;
+                this.y = y || height + Math.random() * 100;
+                this.isBurst = isBurst;
+                this.size = Math.random() * (isBurst ? 8 : 12) + 4;
+                
+                if (isBurst) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 6 + 2;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.gravity = 0.15;
+                    this.life = 1;
+                    this.decay = Math.random() * 0.03 + 0.02;
+                } else {
+                    this.vx = (Math.random() - 0.5) * 0.8;
+                    this.vy = (Math.random() * -1.2) - 0.5;
+                    this.gravity = 0;
+                    this.life = 1;
+                    this.decay = 0;
+                }
+
+                const hue = Math.random() > 0.5 ? 345 : 350;
+                const sat = Math.random() * 20 + 80;
+                const light = Math.random() * 20 + 50;
+                this.color = `hsl(${hue}, ${sat}%, ${light}%)`;
+            }
+
+            update() {
+                if (this.isBurst) {
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.life -= this.decay;
+                } else {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.x += Math.sin(this.y * 0.02) * 0.5;
+                    if (this.y < -50) {
+                        this.y = height + 50;
+                        this.x = Math.random() * width;
+                    }
+                }
+            }
+
+            draw() {
+                if (this.life <= 0) return;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                if (this.isBurst) {
+                    ctx.scale(this.life, this.life);
+                    ctx.globalAlpha = this.life;
+                } else {
+                    ctx.globalAlpha = 0.5;
+                }
+
+                ctx.beginPath();
+                const d = this.size;
+                ctx.moveTo(0, d / 4);
+                ctx.quadraticCurveTo(0, 0, d / 4, 0);
+                ctx.quadraticCurveTo(d / 2, 0, d / 2, d / 4);
+                ctx.quadraticCurveTo(d / 2, 0, d * 3/4, 0);
+                ctx.quadraticCurveTo(d, 0, d, d / 4);
+                ctx.quadraticCurveTo(d, d / 2, d * 3/4, d * 3/4);
+                ctx.lineTo(d / 2, d);
+                ctx.lineTo(d / 4, d * 3/4);
+                ctx.quadraticCurveTo(0, d / 2, 0, d / 4);
+
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        const bgHeartsCount = Math.floor(window.innerWidth / 30);
+        for (let i = 0; i < bgHeartsCount; i++) particles.push(new Heart());
+
+        const createBurst = (x, y, count) => {
+            for (let i = 0; i < count; i++) particles.push(new Heart(x, y, true));
+        };
+
+        const handleBurstEvent = e => {
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+            createBurst(x, y, 15);
+        };
+
+        window.addEventListener('click', handleBurstEvent);
+        window.addEventListener('touchstart', handleBurstEvent, {passive: true});
+
+        const mainHeart = document.getElementById('main-heart');
+        if(mainHeart) {
+            const mainHeartBurst = e => {
+                e.stopPropagation();
+                const rect = mainHeart.getBoundingClientRect();
+                createBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 40);
+            };
+            mainHeart.addEventListener('click', mainHeartBurst);
+            mainHeart.addEventListener('touchstart', mainHeartBurst, {passive: true});
+        }
+
+        const animateCanvas = () => {
+            ctx.clearRect(0, 0, width, height);
+            particles = particles.filter(p => !p.isBurst || p.life > 0);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateCanvas);
+        };
+
+        animateCanvas();
+    </script>
+</body>
+</html>
